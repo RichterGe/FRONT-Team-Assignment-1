@@ -67,7 +67,7 @@ Alle Einträge sind vom 29.11.2026. Als Tool habe ich durchgehend Claude Code in
 | **Zweck** | Die Einträge 1–4 aus dem Gesprächsverlauf zusammenfassen, damit Prompts und Ergebnisse vollständig drinstehen. |
 | **Übernommen** | Grundstruktur mit den 7 Feldern und die Zusammenfassung der Einträge 1–4. |
 | **Korrigiert/Abgelehnt** | Eigene Rechtschreibfehler korrigiert |
-| **Prüfmethode** | Jeden Eintrag gegen den echten Stand geprüft: Dateinamen und Regelnamen gegen `eslint.config.ts`, `vite.config.ts` und `package.json`, Fehlerzahlen gegen meine Terminal-Ausgaben, Commit-Hash gegen `git log`. **[TODO: nach dem Gegenlesen bestätigen.]** |
+| **Prüfmethode** | Jeden Eintrag gegen den echten Stand geprüft: Dateinamen und Regelnamen gegen `eslint.config.ts`, `vite.config.ts` und `package.json`, Fehlerzahlen gegen meine Terminal-Ausgaben, Commit-Hash gegen `git log`. |
 
 ---
 
