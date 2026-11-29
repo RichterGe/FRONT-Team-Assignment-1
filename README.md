@@ -62,3 +62,57 @@ The app is an installable PWA built with `vite-plugin-pwa` (Workbox). The servic
 Decisions and test results: [`docs/schritt3/`](docs/schritt3/).
 
 `npm run build` runs the TypeScript/Vue type check and generates the production site in `dist/`. `npm run build-only` runs static generation without the type check.
+
+## AI-Reflexion
+
+Protokolle zum konkreten AI-Einsatz und zur Verifikation: [`docs/schritt4/`](docs/schritt4/).
+
+### Georg Richter (Person 1)
+
+**i. Was hat beim AI-Einsatz in diesem Schritt am meisten überrascht — positiv oder negativ — und warum?**
+
+Positiv überrascht hat mich, wie schnell das Tool die Wechselwirkungen in unserer konkreten Codebasis aufgedeckt hat — 
+sowohl bei WAI-ARIA-Details als auch im Tooling. Bei der Analyse von SessionCard.vue fiel sofort auf, dass unser bisheriges 
+dynamisches aria-label („Add to My Programme“ / „Remove from My Programme“) in Kombination mit aria-pressed zu 
+widersprüchlichen Screenreader-Ansagen führte und den Session-Titel komplett verschwieg. Ebenso überraschend war beim 
+Repo-Audit, dass eslint-plugin-oxlint in eslint.config.ts die Regel @typescript-eslint/no-unused-vars stillschweigend 
+auf 0 setzt und ein einfaches vue-tsc --noEmit gegen das Root-tsconfig.jsonwegen "files": [] null Dateien prüft. 
+Gleichzeitig haben wir gesehen, dass ohne konsequentes Gegenlesen solche Projekt-Eigenheiten leicht unter den Tisch fallen.
+
+**ii. Eine konkrete Stelle, an der ein AI-Vorschlag bewusst abgelehnt oder stark verändert wurde — was war der Auslöser?**
+
+In der SessionList habe ich bewusst ein typisches AI-Standardmuster für Tastatur-Listen abgelehnt. Auslöser war die reale Struktur von SessionCard: Jede Karte enthält zwei interaktive 
+Elemente: den RouterLink zur Detailseite und den Bookmark-Button. Ein role="option" mit interaktiven Kindelementen verstößt 
+gegen WAI-ARIA und hätte den nativen Tab-Fluss unterbrochen. Stattdessen blieb die native <ul>/<li>-Semantik 
+erhalten, ergänzt um gezielte Pfeiltasten-, Home- und End-Sprünge zwischen Titel-Link und Bookmark-Button. 
+
+Außerdem musste ich einige Male die AI davon abhalten Aufgaben zu erledigen, welche explizit nicht von ihr zu erledigen 
+waren, zum Beispiel das Erstellen von Reflexionen oder Test Verifikationen. Hier hat sie Absolut keine Hemmungen nicht 
+nur für den User zu lügen, sondern sogar fragt nicht einmal noch, ob das erwünscht ist.
+
+**iii. Wo würdet ihr AI künftig bewusst nicht einsetzen — und warum nicht?**
+
+Zum einen sollte sie natürlich nicht für Architekturentscheidungen eingesetzt werden. Uns fehlt natürlich oft noch die 
+fachliche Kompetenz diese Entscheidungen souverän selbst zu treffen daher haben wir oft die AI in diesem Fall wie eine 
+Expertenberatung genutzt und uns zuerst verschiedene Vorschläge machen lassen mit Abwägungen zu vor oder Nachteilen.
+In meinen Augen ersetzt das nicht unbedingt die persönliche Entscheidungskompetenz aber ist zumindest besser, als die 
+Entscheidungen komplett an ein System auszulagern, das weniger Kontext hat als wir. (Wobei für die Aufgaben hier natürlich 
+kein übergeordneter Kontext existiert hat)
+
+### Eric Drößiger (Person 2)
+
+**i. Was hat beim AI-Einsatz in diesem Schritt am meisten überrascht — positiv oder negativ — und warum?**
+
+<!-- TODO (Eric Drößiger): Einzelantwort ergänzen (ca. 80–150 Wörter, konkret aufs Projekt bezogen) -->
+
+**ii. Eine konkrete Stelle, an der ein AI-Vorschlag bewusst abgelehnt oder stark verändert wurde — was war der Auslöser?**
+
+<!-- TODO (Eric Drößiger): Einzelantwort ergänzen (ca. 80–150 Wörter, konkret aufs Projekt bezogen) -->
+
+**iii. Wo würdet ihr AI künftig bewusst nicht einsetzen — und warum nicht?**
+
+<!-- TODO (Eric Drößiger): Einzelantwort ergänzen (ca. 80–150 Wörter, konkret aufs Projekt bezogen) -->
+
+### Gemeinsame Schlussbemerkung
+
+<!-- TODO (Gemeinsam): 2–3 Sätze ergänzen, wo wir übereinstimmen bzw. unterschiedliche Perspektiven hatten -->

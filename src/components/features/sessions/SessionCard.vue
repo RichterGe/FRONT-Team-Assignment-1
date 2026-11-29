@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { ConferenceSession } from '@/composables/useConferenceData'
 import BaseCard from '../../base/BaseCard.vue'
 import { RouterLink } from 'vue-router'
 
-defineProps<{
+const props = defineProps<{
   session: ConferenceSession
   trackName: string
   isBookmarked: boolean
@@ -12,18 +13,26 @@ defineProps<{
 const emit = defineEmits<{
   toggleBookmark: [sessionId: string]
 }>()
+
+const titleId = computed<string>(() => `session-title-${props.session.id}`)
+const metaId = computed<string>(() => `session-meta-${props.session.id}`)
+const bookmarkLabel = computed<string>(() => `Bookmark "${props.session.title}" for My Programme`)
 </script>
 
 <template>
-  <BaseCard class="session-card">
+  <BaseCard class="session-card" role="article" :aria-labelledby="titleId">
     <template #header>
-      <p class="session-card__meta">
+      <p :id="metaId" class="session-card__meta">
         {{ session.day }} · {{ session.startTime }}–{{ session.endTime }} · {{ trackName }} ·
         {{ session.level }}
       </p>
       <div class="session-card__title-row">
-        <h3 class="session-card__title">
-          <RouterLink :to="{ name: 'session-detail', params: { id: session.id } }">
+        <h3 :id="titleId" class="session-card__title">
+          <RouterLink
+            :to="{ name: 'session-detail', params: { id: session.id } }"
+            :aria-describedby="metaId"
+            data-session-focus="link"
+          >
             {{ session.title }}
           </RouterLink>
         </h3>
@@ -32,10 +41,11 @@ const emit = defineEmits<{
           class="btn-bookmark"
           :class="{ 'is-bookmarked': isBookmarked }"
           :aria-pressed="isBookmarked"
-          :aria-label="isBookmarked ? 'Remove from My Programme' : 'Add to My Programme'"
+          :aria-label="bookmarkLabel"
+          data-session-focus="bookmark"
           @click="emit('toggleBookmark', session.id)"
         >
-          {{ isBookmarked ? '★' : '☆' }}
+          <span aria-hidden="true">{{ isBookmarked ? '★' : '☆' }}</span>
         </button>
       </div>
     </template>
@@ -44,6 +54,15 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
+.session-card {
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.session-card:focus-within {
+  border-color: var(--color-focus-ring);
+}
+
 .session-card__meta {
   color: var(--color-text-muted);
   font-size: var(--text-metadata);
@@ -101,6 +120,11 @@ const emit = defineEmits<{
 .btn-bookmark:hover {
   border-color: var(--color-action-primary);
   background: var(--color-surface);
+}
+
+.btn-bookmark:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
 .btn-bookmark.is-bookmarked {
