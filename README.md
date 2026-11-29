@@ -103,15 +103,15 @@ kein übergeordneter Kontext existiert hat.)
 
 **i. Was hat beim AI-Einsatz in diesem Schritt am meisten überrascht — positiv oder negativ — und warum?**
 
-<!-- TODO (Eric Drößiger): Einzelantwort ergänzen (ca. 80–150 Wörter, konkret aufs Projekt bezogen) -->
+Positiv überrascht hat mich die Fehlersuche beim Cross-Review. Bei Georgs Tastatur-Navigation hat bei mir nur Tab funktioniert, und ich dachte zuerst, die Pfeiltasten in `SessionList.vue` sind kaputt. Die AI hat stattdessen zwei Ursachen genannt, die mit dem Code gar nichts zu tun hatten: Der Handler hängt am `<ul>` und greift erst, wenn der Fokus schon in der Liste ist. Außerdem kann auf `localhost:4173` noch der Service Worker aus Schritt 3 das alte JavaScript ausliefern. Auf so einen Zusammenhang zwischen unserer PWA und einem neuen Feature wäre ich selbst nicht so schnell gekommen. Negativ war, dass die AI mehrmals mehr machen wollte als gefragt, zum Beispiel direkt die Linter-Konfiguration im Repo umsetzen, obwohl ich nur wissen wollte, wie ich sie selbst aufsetze.
 
 **ii. Eine konkrete Stelle, an der ein AI-Vorschlag bewusst abgelehnt oder stark verändert wurde — was war der Auslöser?**
 
-<!-- TODO (Eric Drößiger): Einzelantwort ergänzen (ca. 80–150 Wörter, konkret aufs Projekt bezogen) -->
+Für das Linter-Gate hat die AI neben den Pflichtregeln auch `@typescript-eslint/explicit-function-return-type` und `no-console` vorgeschlagen. Ein Probelauf hat gezeigt, dass das 27 zusätzliche Fehler in den Composables, im Router und in `main.ts` bedeutet hätte. Ich habe beide Regeln weggelassen. Auslöser waren vor allem die `console`-Ausgaben in `main.ts`: Die gehören zur Service-Worker-Registrierung aus Schritt 3 und sind gewollt, damit man im Browser sieht, ob die App offline bereit ist. Ein Gate, das bewusst geschriebenen Code als Fehler meldet, wird schnell mit `--no-verify` umgangen und verliert damit seinen Zweck. Mit `no-explicit-any`, `no-unused-vars` und `no-magic-numbers` war die Anforderung erfüllt, und die 5 Magic Numbers in `vite.config.ts` habe ich dafür durch benannte Konstanten ersetzt.
 
 **iii. Wo würdet ihr AI künftig bewusst nicht einsetzen — und warum nicht?**
 
-<!-- TODO (Eric Drößiger): Einzelantwort ergänzen (ca. 80–150 Wörter, konkret aufs Projekt bezogen) -->
+Beim Prüfen selbst. Die AI hat Georgs Tastatur-Navigation automatisch im Browser getestet und auch den Pre-Commit-Hook auf einer Kopie des Branches ausprobiert. Das war hilfreich, aber als Nachweis im AI-LOG habe ich das nicht verwendet. Wenn dasselbe Tool den Code erklärt und danach auch bestätigt, dass er funktioniert, ist das keine unabhängige Prüfung. Gerade bei Barrierefreiheit merkt man erst beim eigenen Navigieren, ob der Fokus dort landet, wo man ihn erwartet. Ähnlich sehe ich das bei den Regeln im Qualitäts-Gate: Welche Regeln blocken dürfen, ist eine Abmachung im Team und keine technische Frage. Die AI kann Optionen und Fehlerzahlen liefern, entscheiden und vertreten müssen wir das aber selbst.
 
 ### Gemeinsame Schlussbemerkung
 

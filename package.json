@@ -3,16 +3,24 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "lint-staged": {
+    "*.{ts,mts,tsx,vue}": [
+      "eslint --max-warnings=0 --no-warn-ignored",
+      "oxlint --deny-warnings"
+    ]
+  },
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite-ssg build",
     "type-check": "vue-tsc --build",
-    "lint": "run-s \"lint:*\"",
+    "lint": "run-s lint:oxlint lint:eslint",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "lint:check": "oxlint --deny-warnings . && eslint . --max-warnings=0",
+    "prepare": "husky"
   },
   "dependencies": {
     "vue": "^3.5.42",
@@ -30,7 +38,9 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-oxlint": "~1.82.0",
     "eslint-plugin-vue": "~10.11.0",
+    "husky": "^9.1.7",
     "jiti": "^2.7.0",
+    "lint-staged": "^17.6.3",
     "npm-run-all2": "^9.0.3",
     "oxlint": "~1.82.0",
     "prettier": "3.9.6",

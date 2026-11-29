@@ -9,6 +9,19 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 import conferenceData from './src/data/conference-data.json' with { type: 'json' }
 
+
+// Cache-Dauer für conference-data.json (ADR-0006): 7 Tage
+const SECONDS_PER_MINUTE = 60
+const MINUTES_PER_HOUR = 60
+const HOURS_PER_DAY = 24
+const CACHE_MAX_AGE_DAYS = 7
+const SECONDS_PER_DAY = SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY
+
+// Cachebare Antworten: 0 = opaque (Cross-Origin), 200 = OK
+const HTTP_STATUS_OPAQUE = 0
+const HTTP_STATUS_OK = 200
+
+
 const conferenceDataPath = fileURLToPath(
   new URL('./src/data/conference-data.json', import.meta.url),
 )
@@ -116,10 +129,10 @@ export default defineConfig({
                 maxEntries: 5,
                 // 7 Tage: deckt die zweitägige Konferenz inklusive Anreise ab,
                 // ohne dass der Eintrag bei längerem Offline-Betrieb verworfen wird.
-                maxAgeSeconds: 60 * 60 * 24 * 7,
+                maxAgeSeconds: SECONDS_PER_DAY * CACHE_MAX_AGE_DAYS,
               },
               cacheableResponse: {
-                statuses: [0, 200],
+                statuses: [HTTP_STATUS_OPAQUE, HTTP_STATUS_OK],
               },
             },
           },
