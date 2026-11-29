@@ -115,4 +115,4 @@ Beim Prüfen selbst. Die AI hat Georgs Tastatur-Navigation automatisch im Browse
 
 ### Gemeinsame Schlussbemerkung
 
-<!-- TODO (Gemeinsam): 2–3 Sätze ergänzen, wo wir übereinstimmen bzw. unterschiedliche Perspektiven hatten -->
+Einig sind wir uns, dass die AI in diesem Schritt mehrfach mehr erledigen wollte als gefragt, von ungefragten Reflexionstexten bis zur direkten Umsetzung der Linter-Konfiguration, und dass Entscheidungen wie die Rendering- und Caching-Strategien oder die Regeln im Qualitäts-Gate bei uns als Team bleiben müssen. Unterschiedlich sehen wir die Rolle der AI beim Prüfen: Georg nutzt sie gezielt als Reviewer und Beratung mit Abwägungen, während Eric AI-Tests bewusst nicht als Nachweis gelten lässt, weil dasselbe Tool seinen eigenen Vorschlag nicht unabhängig bestätigen kann. Gerade beim Linter-Gate hat sich beides ergänzt: Die AI hat die Konfiguration vorgeschlagen, aber erst unsere eigenen Tests und das gegenseitige Cross-Review haben die Lücken bei `--deny-warnings` und der `lint:*`-Wildcard gefunden.
