@@ -51,8 +51,8 @@ Dieses Protokoll dokumentiert den individuellen AI-Einsatz von **Georg Richter**
 | **Prompt** | `Do a quick review of my changes to the Readme.` |
 | **Zweck** | Qualitäts- und Konsistenzprüfung der überarbeiteten `AI-Reflexion` in `README.md`.|
 | **Übernommen** | Konkrete Prüfbefunde für die manuelle Feinkorrektur von `README.md` (insbesondere nicht maskierte HTML-Tags `<ul>`/`<li>` in Zeile 86, fehlendes Leerzeichen bei `Root-tsconfig.jsonwegen` in Zeile 79, Tippfehler bzw. Zeichensetzung in Zeilen 90–91 und 96–100 sowie der Hinweis, in `iii` ein konkretes GameFoundry-ADR zu nennen) und Ergänzung dieses Protokolleintrags. |
-| **Korrigiert/Abgelehnt** | Keine direkte Überschreibung des persönlichen Reflexionstextes in `README.md` durch das Tool — die redaktionelle Einarbeitung der Korrekturen bleibt bewusst manuell, um die eigene Stimme in Aufgabe D zu wahren. |
-| **Prüfmethode** | Wortzählung je Antwort (`i`: 101 Wörter, `ii`: 115 Wörter, `iii`: 89 Wörter — jeweils innerhalb der geforderten 80–150 Wörter), Prüfung des GitHub-Flavored-Markdown-Renderings sowie Abgleich mit den Bewertungskriterien aus `06b Team Assignment.pdf` (Seiten 3 & 6). |
+| **Korrigiert/Abgelehnt** | Nach manuellem Review wurden in `README.md` gezielt nur die reinen Markdown-/Orthografie-Korrekturen (Backticks für Code/HTML-Tags, Leerzeichen, Zeichensetzung) sowie die konkrete ADR-0005/ADR-0006-Referenz in `iii` übernommen; der persönliche Wortlaut und die eigene Kritik blieben vollständig unverändert. |
+| **Prüfmethode** | Wortzählung je Antwort nach der Überarbeitung (`i`: 102 Wörter, `ii`: 114 Wörter, `iii`: 99 Wörter — jeweils innerhalb der geforderten 80–150 Wörter), Prüfung des GitHub-Flavored-Markdown-Renderings sowie Abgleich mit `06b Team Assignment.pdf` (Seiten 3 & 6). |
 
 ### Eintrag 5 — Architektur-Review (ADR-0001) & PWA Runtime-Caching (Rekonstruiert aus Schritt 2/3)
 
