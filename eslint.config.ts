@@ -23,4 +23,33 @@ export default defineConfigWithVueTs(
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   skipFormatting,
+
+
+  // Qualitäts-Gate (Schritt 4, Aufgabe B)
+  // steht am Ende weil pluginOxlint vorher u. a. no-unused-vars deaktiviert.
+  {
+    name: 'app/quality-gate',
+    files: ['**/*.{vue,ts,mts,tsx}'],
+    rules: {
+      // 1) Gegen any / fehlende Typen
+      '@typescript-eslint/no-explicit-any': 'error',
+
+      // 2) Gegen typische AI-Code-Smells
+      'no-unused-vars': 'off', // Basisregel versteht TS-Typen nicht → Fehlalarme
+      '@typescript-eslint/no-unused-vars': 'error',
+
+      'no-magic-numbers': 'off', // gleiche Begründung
+      '@typescript-eslint/no-magic-numbers': [
+        'error',
+        {
+          ignore: [0, 1, -1],
+          ignoreArrayIndexes: true,
+          ignoreEnums: true,
+          ignoreNumericLiteralTypes: true,
+          ignoreReadonlyClassProperties: true,
+          ignoreTypeIndexes: true,
+        },
+      ],
+    },
+  },
 )
