@@ -54,8 +54,8 @@ Alle Einträge sind vom 29.11.2026. Als Tool habe ich durchgehend Claude Code in
 | **Prompt** | `here are some of the commands and the output [eingefügte Terminal-Ausgabe] Let's go with the next step` |
 | **Zweck** | Die Regeln allein blocken nichts. Ich brauchte einen Mechanismus, der einen fehlerhaften Commit wirklich verhindert, und zusätzlich einen, den man nicht mit `--no-verify` umgehen kann. |
 | **Übernommen** | Script `lint:check` (`oxlint . && eslint . --max-warnings=0`, ohne `--fix`), Husky mit `.husky/pre-commit` (`npx lint-staged` + `npm run type-check`), lint-staged-Konfiguration in `package.json` und `.github/workflows/lint.yml` mit `npm ci`, `lint:check` und `type-check`. |
-| **Korrigiert/Abgelehnt** | Beim Probelauf lief in lint-staged zuerst oxlint. Das hat nur die ungenutzte Variable gemeldet und abgebrochen, das `any` hat ESLint gar nicht mehr gesehen. Deshalb steht ESLint jetzt vorne. `--fix` habe ich im Gate bewusst weggelassen, weil es blocken und nicht still reparieren soll. Die Hook-Datei habe ich im Editor bearbeitet und nicht mit PowerShell, weil `Set-Content` sonst ein BOM an den Anfang schreibt. |
-| **Prüfmethode** | Claude hat das Setup vorher auf einer Wegwerf-Kopie des Branches getestet: Ein normaler Commit ging durch, ein Commit mit `any` und ungenutzter Variable wurde mit `husky - pre-commit script failed (code 1)` abgelehnt. **[TODO: eigenen Test ergänzen, siehe Abschnitt 3.]** |
+| **Korrigiert/Abgelehnt** | Beim Probelauf lief in lint-staged zuerst oxlint. Das hat nur die ungenutzte Variable gemeldet und abgebrochen, das `any` hat ESLint gar nicht mehr gesehen. Deshalb steht ESLint jetzt vorne. `--fix` habe ich im Gate bewusst weggelassen, weil es blocken und nicht still reparieren soll. Die Hook-Datei habe ich im Editor bearbeitet und nicht mit PowerShell, weil `Set-Content` sonst ein BOM an den Anfang schreibt. Nach dem Cross-Review von Georg habe ich in `package.json` noch zwei Lücken geschlossen, die die AI übersehen hatte: `oxlint` läuft jetzt mit `--deny-warnings`, damit Warnungen wie bei ESLint (`--max-warnings=0`) blocken. Und `"lint"` listet die Scripts explizit auf (`run-s lint:oxlint lint:eslint`), weil die Wildcard `lint:*` sonst auch `lint:check` mit ausgeführt hätte. |
+| **Prüfmethode** | Eigener Test nach dem Einrichten (Log in Abschnitt 3): Der Commit von Hook und Workflow selbst ging durch (`a20818f`). Ein Test-Commit mit `any`, ungenutzter Variable und Magic Number wurde mit `husky - pre-commit script failed (code 1)` abgelehnt, und `git log` zeigt danach keinen neuen Commit. Georg hat den Test nach `npm install` auf seinem Rechner wiederholt, mit demselben Ergebnis. Claudes Probelauf auf einer Kopie des Branches war nur Vorbereitung und zählt hier nicht als Nachweis. |
 
 ### Eintrag 5 — Entwurf dieses AI-LOGs
 
@@ -66,7 +66,7 @@ Alle Einträge sind vom 29.11.2026. Als Tool habe ich durchgehend Claude Code in
 | **Prompt** | `Create a first draft of the AI LOG from this conversation that I can review and edit myself` |
 | **Zweck** | Die Einträge 1–4 aus dem Gesprächsverlauf zusammenfassen, damit Prompts und Ergebnisse vollständig drinstehen. |
 | **Übernommen** | Grundstruktur mit den 7 Feldern und die Zusammenfassung der Einträge 1–4. |
-| **Korrigiert/Abgelehnt** | Eigene Rehtschreibfehler korrigiert |
+| **Korrigiert/Abgelehnt** | Eigene Rechtschreibfehler korrigiert |
 | **Prüfmethode** | Jeden Eintrag gegen den echten Stand geprüft: Dateinamen und Regelnamen gegen `eslint.config.ts`, `vite.config.ts` und `package.json`, Fehlerzahlen gegen meine Terminal-Ausgaben, Commit-Hash gegen `git log`. **[TODO: nach dem Gegenlesen bestätigen.]** |
 
 ---
@@ -82,9 +82,75 @@ Alle Einträge sind vom 29.11.2026. Als Tool habe ich durchgehend Claude Code in
 
 ## 3. Nachweis Qualitäts-Gate (gemeinsamer Test mit Georg)
 
-**[TODO: nach dem Test einfügen]**
+### Mein Test
 
-- Terminal-Log oder Screenshot von meinem geblockten Commit (`src/lint-gate-test.ts` mit `any`, ungenutzter Variable und Magic Number)
-- `git log --oneline -1` danach, um zu zeigen, dass kein Commit entstanden ist
-- Georgs Test auf seinem Rechner nach `npm install`
-- Optional: roter GitHub-Actions-Lauf nach einem Push mit `--no-verify`
+Direkt nach dem Commit `a20818f` (Hook und Workflow) auf meinem Rechner (Windows, PowerShell):
+
+1. Temporäre Datei `src/lint-gate-test.ts` angelegt und gestagt:
+
+   ```ts
+   export const demo: any = 42
+   const unused = 3
+   export function scale(x: number): number {
+     return x * 42
+   }
+   ```
+
+2. `git commit` wurde vom Pre-Commit-Hook geblockt:
+
+   ```
+   ✖ Failed to run tasks for staged files!
+   ↓ Skipped staging changes from tasks…
+   ⋯ Reverting to original state because of errors…
+   ✔ Done reverting to original state!
+   ⋯ Cleaning up temporary files…
+   ✔ Done cleaning up temporary files!
+
+   ✖ eslint --max-warnings=0 --no-warn-ignored:
+
+   src\lint-gate-test.ts
+     1:20  error  Unexpected any. Specify a different type     @typescript-eslint/no-explicit-any
+     2:7   error  'unused' is assigned a value but never used  @typescript-eslint/no-unused-vars
+     4:14  error  No magic number: 42                          @typescript-eslint/no-magic-numbers
+
+   ✖ 3 problems (3 errors, 0 warnings)
+
+   husky - pre-commit script failed (code 1)
+   ```
+
+3. `git log --oneline -1` danach:
+
+   ```
+   a20818f (HEAD -> feature/linter-gate) Add blocking lint gate: husky pre-commit (lint-staged + vue-tsc) and GitHub Actions workflow
+   ```
+
+   Es ist kein neuer Commit entstanden. Danach habe ich die Testdatei mit `Remove-Item` gelöscht und mit `git restore --staged` aus dem Index genommen.
+
+### Test von Georg (aus seinem Cross-Review zu diesem PR, Windows, Node v24.20.0)
+
+1. `feature/linter-gate` (`c9b9bda`) ausgecheckt und `npm install` ausgeführt. Danach ist `git config core.hooksPath` = `.husky/_`, der Hook wurde also über das `prepare`-Script automatisch eingerichtet.
+2. Baseline: `npm run lint:check` und `npm run type-check`, beide mit Exit-Code `0`.
+3. Temporäre Datei `src/lint-gate-test.ts` gestagt:
+
+   ```ts
+   export function lintGateTest(value: any) {
+     const unused = 0
+     return value === 42
+   }
+   ```
+
+4. `git commit -m "test: verify pre-commit lint gate"` wurde geblockt (Exit-Code 1):
+
+   ```
+   ✖ eslint --max-warnings=0 --no-warn-ignored:
+
+   src\lint-gate-test.ts
+     1:37  error  Unexpected any. Specify a different type     @typescript-eslint/no-explicit-any
+     2:9   error  'unused' is assigned a value but never used  @typescript-eslint/no-unused-vars
+     3:20  error  No magic number: 42                          @typescript-eslint/no-magic-numbers
+
+   ✖ 3 problems (3 errors, 0 warnings)
+   husky - pre-commit script failed (code 1)
+   ```
+
+5. `git log --oneline -1` danach: `c9b9bda Update README.md`. Es ist kein Commit entstanden, die Testdatei wurde wieder entfernt.
