@@ -24,7 +24,7 @@ Dieses Protokoll dokumentiert den individuellen AI-Einsatz von **Georg Richter**
 | :--- | :--- |
 | **Datum** | 29.11.2026 |
 | **Tool** | Antigravity (Gemini) |
-| **Prompt** | `I am Person 1 for this task.` (mit anschließender Scope-Festlegung auf Barrierefreiheits-Verbesserung: Tastatur-Navigation mit Pfeiltasten, aussagekräftige ARIA-Labels und konsistente Fokus-Indikatoren für `SessionList.vue` und `SessionCard.vue`) |
+| **Prompt** | `I am Person 1 for this task.` → `Let's go with the accessibility improvement for the session list (keyboard navigation, ARIA labels, and focus indicators).` *(sinngemäß rekonstruiert)* |
 | **Zweck** | Umsetzung der abgegrenzten Erweiterung für Aufgabe A ohne Eingriff in andere Views: schnelle Tastatur-Navigation zwischen Session-Karten und deren Aktionen sowie eindeutige Screenreader-Semantik unter Beibehaltung des nativen `Tab`-Flusses. |
 | **Übernommen** | In `SessionList.vue`: `handleKeydown` für `ArrowDown`, `ArrowUp`, `Home`, `End`, `ArrowLeft` und `ArrowRight` über `data-session-item` und `data-session-focus="link" \| "bookmark"`, sichtbarer Tastatur-Hinweis (`#session-list-keyboard-hint`) per `aria-describedby` sowie `aria-label="Conference sessions"` auf `<ul>`. In `SessionCard.vue`: `role="article"` + `:aria-labelledby="titleId"` auf `<BaseCard>`, `:aria-describedby="metaId"` am `RouterLink`, `<span aria-hidden="true">` um das Stern-Symbol, `:focus-visible` am Bookmark-Button und `:focus-within` an `.session-card` mit `var(--color-focus-ring)`. |
 | **Korrigiert/Abgelehnt** | Ein zunächst erwogenes `role="listbox"` / `role="option"`-Muster mit Roving-`tabindex="-1"` wurde bewusst abgelehnt, da jede Karte zwei interaktive Kindelemente (Titel-Link und Bookmark-Button) enthält und `role="option"` mit interaktiven Nachfahren gegen WAI-ARIA (`nested-interactive`) verstößt. Außerdem wurde das frühere dynamische Bookmark-Label (`Add...` / `Remove...`) durch das stabile `Bookmark "<Titel>" for My Programme` ersetzt, da dynamische Textwechsel bei gleichzeitigem `aria-pressed` zu widersprüchlichen Ansagen führen. Für `.session-list__hint` wurde `--color-text-secondary` statt `--color-text-muted` gewählt, um WCAG-AA-Kontrast im Light-Mode sicherzustellen. |
@@ -36,7 +36,7 @@ Dieses Protokoll dokumentiert den individuellen AI-Einsatz von **Georg Richter**
 | :--- | :--- |
 | **Datum** | 29.11.2026 |
 | **Tool** | Antigravity (Gemini) |
-| **Prompt** | Ausbau des Schritt-4-Arbeitsflusses: Erstellung von `docs/schritt4/AI-LOG-Richter.md` nach den 7 Pflichtfeldern und Anlage des Abschnitts `## AI-Reflexion` in `README.md` mit Projektbezug. |
+| **Prompt** | `Now let's create the AI-LOG file for Schritt 4 and add the AI-Reflexion section to the README based on the assignment.` *(sinngemäß rekonstruiert)* |
 | **Zweck** | Einheitliche, prüfbare Dokumentation des eigenen AI-Einsatzes sowie Vorbereitung der projektbezogenen Reflexionsfragen i–iii und Platzhalter für den Teamabgleich mit Person 2 (Eric Drößiger). |
 | **Übernommen** | Grundstruktur mit 7-Feld-Tabellen, Zuordnung zu konkreten Dateipfaden (`SessionCard.vue`, `SessionList.vue`, `eslint.config.ts`) und Entwurfstext für den Abschnitt `## AI-Reflexion` in `README.md`. |
 | **Korrigiert/Abgelehnt** | Antigravity hatte neben dem Grundgerüst auch vorformulierte Entwurfstexte für `i`–`iii` vorgeschlagen. Bei der anschließenden manuellen Überarbeitung in `README.md` wurden nur die fachlichen Beobachtungen in `i` und im ersten Absatz von `ii` beibehalten (weshalb diese Passagen sprachlich noch den strukturierten Entwurfsstil erkennen lassen); Absatz 2 von `ii` wurde um eine eigene Kritik an ungefragter AI-Textgenerierung ergänzt und Frage `iii` vollständig verworfen sowie eigenhändig neu verfasst. |
@@ -79,5 +79,47 @@ Dieses Protokoll dokumentiert den individuellen AI-Einsatz von **Georg Richter**
 
 ## 3. Nachweis Qualitäts-Gate (Aufgabe B — Gemeinsamer Test)
 
-> **TODO (Gemeinsam nach Fertigstellung von Aufgabe B):**
-> Sobald Person 2 (Eric Drößiger) das Linter-/CI-/Pre-Commit-Qualitäts-Gate eingerichtet hat, testen wir gemeinsam einen bewusst fehlerhaften Commit (z. B. mit `any`, ungenutzter Variable oder fehlendem Typ) und fügen hier Terminal-Log und/oder Screenshot des geblockten Commits/Workflows ein.
+Getestet am **29.11.2026** auf Basis von Erics PR #4 (`feature/linter-gate`, Commit `c9b9bda`, Windows, Node `v24.20.0`):
+
+1. **Setup & Baseline:** Branch `feature/linter-gate` ausgecheckt und `npm install` ausgeführt (`prepare`-Script richtet Husky ein; `git config core.hooksPath` = `.husky/_`). Sowohl `npm run lint:check` (`oxlint . && eslint . --max-warnings=0`) als auch `npm run type-check` (`vue-tsc --build`) liefen auf dem sauberen Stand mit Exit-Code `0` durch.
+2. **Bewusst fehlerhafte Testdatei gestagt (`src/lint-gate-test.ts`):**
+   ```ts
+   export function lintGateTest(value: any) {
+     const unused = 0
+     return value === 42
+   }
+   ```
+3. **Commit-Versuch ohne `--no-verify` (`git commit -m "test: verify pre-commit lint gate"`) — Exit-Code `1`:**
+   ```text
+   ⋯ Backing up original state…
+   ✔ Done backing up original state (b0fdc02)!
+   ⋯ Running tasks for staged files…
+       *.{ts,mts,tsx,vue} — 1 file
+         ⋯ eslint --max-warnings=0 --no-warn-ignored
+         ⋯ oxlint
+
+   ✖ eslint --max-warnings=0 --no-warn-ignored
+   ↓ oxlint
+
+   ✖ Failed to run tasks for staged files!
+   ↓ Skipped staging changes from tasks…
+   ⋯ Reverting to original state because of errors…
+   ✔ Done reverting to original state!
+   ⋯ Cleaning up temporary files…
+   ✔ Done cleaning up temporary files!
+
+   ✖ eslint --max-warnings=0 --no-warn-ignored:
+
+   C:\Users\silve\Documents\MCT\FRONT\FRONT-Team-Assignment-1\src\lint-gate-test.ts
+     1:37  error  Unexpected any. Specify a different type     @typescript-eslint/no-explicit-any
+     2:9   error  'unused' is assigned a value but never used  @typescript-eslint/no-unused-vars
+     3:20  error  No magic number: 42                          @typescript-eslint/no-magic-numbers
+
+   ✖ 3 problems (3 errors, 0 warnings)
+   husky - pre-commit script failed (code 1)
+   ```
+4. **Gegenprüfung danach (`git log --oneline -1`):**
+   ```text
+   c9b9bda Update README.md
+   ```
+   Es wurde kein Commit erzeugt; `src/lint-gate-test.ts` wurde anschließend wieder aus dem Staging entfernt und gelöscht.
